@@ -1,0 +1,59 @@
+services:
+  # Base de données MySQL
+  database:
+    image: mysql:8.0
+    container_name: mysql_db
+    environment:
+      MYSQL_DATABASE: myapp
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: password
+      MYSQL_ROOT_PASSWORD: rootpassword
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    command: --default-authentication-plugin=mysql_native_password
+
+  # Cache Redis
+  cache:
+    image: redis:alpine
+    container_name: redis_cache
+    ports:
+      - "6379:6379"
+
+  # Backend API
+  backend:
+    build: ./backend
+    container_name: backend_api
+    ports:
+      - "3001:3000"
+    environment:
+      - DB_HOST=database
+      - DB_USER=admin
+      - DB_PASSWORD=password
+      - DB_NAME=myapp
+    networks:
+      - app-network
+    depends_on:
+      - database
+
+  # Frontend
+  frontend:
+    build: ./frontend
+    container_name: frontend_app
+    ports:
+      - "8081:8080"
+    environment:
+      - BACKEND_URL=http://backend:3000
+    networks:
+      - app-network
+    depends_on:
+      - backend
+
+volumes:
+  mysql_data:
+
+networks:
+  app-network:
+    driver: bridge
