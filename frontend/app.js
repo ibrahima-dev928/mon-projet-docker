@@ -2,7 +2,7 @@ const express = require('express');
 const path = require('path');
 
 const app = express();
-const port = 8080;
+const port = process.env.PORT || 8080;  // ⬅️ MODIFIÉ ICI
 
 console.log('🎨 Démarrage du frontend...');
 
@@ -13,7 +13,7 @@ app.use(express.static('public'));
 app.use(express.json());
 
 // Configuration du backend
-const BACKEND_URL = 'http://backend:3000';
+const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3000';  // ⬅️ MODIFIÉ ICI
 
 // Route de santé
 app.get('/health', (req, res) => {
